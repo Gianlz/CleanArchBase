@@ -1,0 +1,26 @@
+from typing import Protocol, TypeVar, Generic, Optional, Sequence
+from uuid import UUID
+
+from app.domain.entities.base import Entity
+
+T = TypeVar("T", bound=Entity)
+
+
+class Repository(Protocol[T]):
+    async def get(self, id: UUID) -> Optional[T]: ...
+
+    async def get_or_fail(self, id: UUID) -> T: ...
+
+    async def get_all(
+        self, skip: int = 0, limit: int = 100, filters: Optional[dict] = None
+    ) -> Sequence[T]: ...
+
+    async def create(self, entity: T) -> T: ...
+
+    async def update(self, entity: T) -> T: ...
+
+    async def delete(self, id: UUID) -> bool: ...
+
+    async def exists(self, id: UUID) -> bool: ...
+
+    async def count(self, filters: Optional[dict] = None) -> int: ...
