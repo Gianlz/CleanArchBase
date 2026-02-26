@@ -1,12 +1,23 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.infrastructure.database.session import get_db
 
 router = APIRouter(tags=["Health"])
+
+
+async def verify_admin_token(x_admin_token: Annotated[str, Header()]):
+    from app.config.settings import settings
+
+    if x_admin_token != settings.admin_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid admin token",
+        )
+    return True
 
 
 @router.get(
@@ -41,7 +52,10 @@ async def liveness():
     name="health:readiness",
     status_code=status.HTTP_200_OK,
 )
-async def readiness(db: AsyncSession = Depends(get_db)):
+async def readiness(
+    db: AsyncSession = Depends(get_db),
+    _: bool = Depends(verify_admin_token),
+):
     try:
         await db.execute(text("SELECT 1"))
         return {"status": "ready"}

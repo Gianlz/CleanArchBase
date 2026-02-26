@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 7
     algorithm: str = "HS256"
+    admin_token: str = "admin-secret-token-change-me"
 
     # CORS
     cors_origins: list[str] = ["http://localhost:3000"]

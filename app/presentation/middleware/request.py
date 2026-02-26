@@ -32,12 +32,7 @@ class TimingMiddleware(BaseHTTPMiddleware):
         response.headers["X-Response-Time"] = str(duration)
 
         logger.info(
-            "request_completed",
-            method=request.method,
-            path=request.url.path,
-            status_code=response.status_code,
-            duration=f"{duration:.3f}s",
-            request_id=getattr(request.state, "request_id", None),
+            f"{request.method} {request.url.path} - {response.status_code} - {duration:.3f}s"
         )
 
         return response

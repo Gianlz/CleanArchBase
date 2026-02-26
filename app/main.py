@@ -16,11 +16,7 @@ logger = get_logger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info(
-        "Starting application",
-        version=settings.app_version,
-        environment=settings.environment,
-    )
+    logger.info(f"Starting application v{settings.app_version} in {settings.environment}")
     await init_db()
     yield
     logger.info("Shutting down application")
